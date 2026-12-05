@@ -112,6 +112,6 @@ Wszystkie odpowiedzi API mają `Cache-Control: no-store`. Kod w ścieżce jest n
 - [x] Limity, CSP, wygasanie, PWA, TipTap 3, testy serwera, CI
 - [x] Wdrożenie na Render
 - [x] Cofnij / ponów, menu pokoju, kod QR, „Zamknij pokój dla wszystkich", strona Prywatność
-- [x] Podtrzymywanie serwera w ciągu dnia (workflow `keepalive.yml`)
+- [ ] Podtrzymywanie serwera: zewnętrzny monitor `/healthz` (patrz `CLAUDE.md`)
 - [ ] Domena notas.pl
 - [ ] Testy interfejsu

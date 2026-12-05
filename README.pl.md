@@ -159,7 +159,7 @@ src/
 
 public/                     # manifest, service worker, ikony
 docs/screenshots/           # zrzuty do README
-Dockerfile · fly.toml · render.yaml · .github/workflows/ci.yml · keepalive.yml
+Dockerfile · fly.toml · render.yaml · .github/workflows/ci.yml
 ```
 
 ### Kluczowe decyzje projektowe
@@ -223,7 +223,7 @@ fly deploy
 Dotyczy obu:
 - **Uruchom dokładnie jedną instancję.** Pokoje żyją w pamięci jednego procesu.
 - **Wdrożenie albo restart kończy wszystkie pokoje.** Ludzie zobaczą „Pokój wygasł” i mogą pobrać notatki.
-- **Darmowy plan Render usypia** usługę po ok. 15 minutach bez ruchu, co też kończy pokoje. Płatny plan `starter` nie usypia. [`keepalive.yml`](.github/workflows/keepalive.yml) pinguje `/healthz` co 10 minut w ciągu dnia (ok. 6:00-22:00 czasu polskiego) z GitHub Actions, żeby pokoje przetrwały wykład; adres zmienisz zmienną repozytorium `NOTAS_URL`. GitHub bywa spóźniony z uruchamianiem zaplanowanych zadań i wstrzymuje je po 60 dniach bez aktywności w repo, więc to łagodzenie problemu, a nie gwarancja.
+- **Darmowy plan Render usypia** usługę po 15 minutach bez ruchu: pokoje znikają, a następna osoba czeka około minuty, aż serwer się obudzi. Płatny plan `starter` nie usypia. Na darmowym planie zewnętrzny monitor (np. [cron-job.org](https://cron-job.org)) może wywoływać `https://<twoja-domena>/healthz` co 10 minut. Darmowe godziny (750 miesięcznie) są wspólne dla wszystkich darmowych usług w workspace, a restarty i tak się zdarzają. Harmonogram w GitHub Actions nie wystarcza: w tym projekcie uruchamiał się tylko kilka razy na dobę.
 
 ## Testy
 

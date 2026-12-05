@@ -163,7 +163,7 @@ src/
 
 public/                     # manifest, service worker, icons
 docs/screenshots/           # README screenshots
-Dockerfile · fly.toml · render.yaml · .github/workflows/ci.yml · keepalive.yml
+Dockerfile · fly.toml · render.yaml · .github/workflows/ci.yml
 ```
 
 ### Key design decisions
@@ -227,7 +227,7 @@ fly deploy
 Things that apply to both:
 - **Run exactly one instance.** Rooms live in one process's memory.
 - **A deploy or a restart ends every room.** People see "the room has expired" and can download their notes.
-- Render's **free plan sleeps** after ~15 minutes without traffic, which also ends the rooms. The paid `starter` plan does not sleep. [`keepalive.yml`](.github/workflows/keepalive.yml) pings `/healthz` every 10 minutes during the day (about 6:00-22:00 Polish time) from GitHub Actions, so rooms survive a lecture; set the repository variable `NOTAS_URL` to change the address. GitHub can delay scheduled runs and pauses them after 60 days without repository activity, so this is a mitigation, not a guarantee.
+- Render's **free plan sleeps** after 15 minutes without traffic: the rooms are lost and the next visitor waits about a minute for the server to wake up. The paid `starter` plan does not sleep. On the free plan, an external monitor (for example [cron-job.org](https://cron-job.org)) can request `https://<your-domain>/healthz` every 10 minutes. Free instance hours (750 per month) are shared by all free services in the workspace, and restarts still happen. A scheduled GitHub Actions workflow is not enough: in this project it ran only a few times a day.
 
 ## Tests
 

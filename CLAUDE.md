@@ -55,7 +55,8 @@ Pełny spec: **`SPEC.md`** w rootcie repo. Wygląd: **`DESIGN.md`** (jedyne źr�
 - Gdy wahasz się między dwoma podejściami — przedstaw oba i zapytaj, nie decyduj sam.
 - Przed zgłoszeniem „gotowe" odpal `npm run typecheck` i `npm test`. Oba muszą przejść.
 - **Każdy push na `main` wdraża produkcję i kasuje wszystkie aktywne pokoje.** Grupuj zmiany
-  w jeden commit, nie pushuj drobiazgów jeden po drugim.
+  w jeden commit, nie pushuj drobiazgów jeden po drugim. Zmiany samej dokumentacji commituj
+  z `[skip render]` w opisie: Render ich wtedy nie wdraża i pokoje zostają.
 - Zmiany interfejsu sprawdzaj w przeglądarce: szeroko (1440), średnio (900), okno mini (380 × 540) i telefon (390 × 844).
 
 ## Komendy
@@ -81,7 +82,7 @@ w `.claude/launch.json` folderu nadrzędnego.
 - [x] Faza 6 — TipTap 3 (0 podatności), podział bundla, testy serwera (16), CI
 - [x] Faza 7 — wdrożenie na Render z GitHuba, README PL/EN, SPEC, DESIGN
 - [x] Faza 8 — cofnij/ponów, menu pokoju (⋯), kod QR, „Zamknij pokój dla wszystkich" (kod 4001),
-      strona Prywatność, workflow `keepalive.yml`
+      strona Prywatność
 - [x] Faza 9 — redesign „Neon” wg makiet: ekran startowy, pokój z paskiem bocznym (Znika za, kod, QR, Panic Mode),
       dymki czatu, nowa paleta osób, audyt web-design-guidelines (DESIGN.md)
 
@@ -170,10 +171,17 @@ gdy nie ma co cofać. Nie przechodź na globalne cofanie.
 
 ### Podtrzymywanie serwera
 
-`.github/workflows/keepalive.yml` pinguje `/healthz` co 10 min w godzinach 5-21 UTC (ok. 6-22 w Polsce).
-Adres bierze ze zmiennej repozytorium `NOTAS_URL`; po podpięciu domeny zmień zmienną, nie kod.
-GitHub bywa spóźniony i wstrzymuje harmonogramy po 60 dniach bez aktywności w repo — to łagodzenie
-usypiania na darmowym planie, nie gwarancja.
+Darmowy plan Render usypia usługę po 15 min bez ruchu, a budzenie trwa około minuty. Ma temu zapobiegać
+**zewnętrzny monitor na cron-job.org** (konto Jakuba, poza repo): `GET https://notas.pl/healthz` co 10 min,
+całą dobę. Czy działa: historia zadania w konsoli cron-job.org. Po zmianie domeny zmień adres tam.
+
+**Nie wracaj do harmonogramu w GitHub Actions.** Workflow `keepalive.yml` (usunięty 5.12.2026) miał pingować
+co 10 min, a na 60 uruchomień mediana odstępu w ciągu dnia wyszła ok. 8 godzin i ani jeden odstęp nie zmieścił
+się w 15 min. Zielony wynik uruchomień tego nie pokazywał; sprawdzaj **odstępy między uruchomieniami**.
+
+Limity: 750 darmowych godzin na workspace miesięcznie (całodobowo to maks. 744, więc nie ma miejsca na drugą
+stale działającą darmową usługę). Limit czasu żądania w cron-job.org to 30 s, krócej niż budzenie, a po serii
+ponad 25 błędów z rzędu serwis wyłącza zadanie. Warto mieć włączone powiadomienie e-mail o błędach.
 
 ### Render: automatyczne wdrożenia po pushu (naprawione 9.11.2026)
 
@@ -198,14 +206,14 @@ Pułapki z podłączania: (1) panel home.pl zapisuje rekord od razu, ale **serwe
 (sprawdzaj `dig @dns.home.pl www.notas.pl CNAME +short`); (2) lokalny resolver trzyma odpowiedź negatywną (do godziny),
 więc `www` może się „nie rozwiązywać" u Ciebie, choć działa publicznie (`dig @1.1.1.1`); (3) „Certificate Error" w Render
 zwykle znika po ponowieniu weryfikacji, gdy oba rekordy DNS są już widoczne; wystawienie certyfikatu trwa kilka minut.
-Przy zmianie hostingu pamiętaj o rekordach w home.pl i zmiennej `NOTAS_URL` (workflow `keepalive.yml`).
+Przy zmianie hostingu pamiętaj o rekordach w home.pl i adresie w monitorze cron-job.org.
 
 ### Hosting z WebSocketami — nie Vercel
 
-Vercel i inne platformy serverless nie utrzymują WebSocketów ani pamięci między żądaniami.
-Notas wymaga długo działającego procesu. Render (Docker) i Fly.io mają gotowe konfiguracje
-(`render.yaml`, `fly.toml`). Darmowy plan Render **usypia** usługę po ~15 min bez ruchu,
-co kasuje pokoje; płatny `starter` nie usypia.
+Vercel obsługuje już WebSockety (dokumentacja z sierpnia 2026), ale Notas się tam nie nadaje: połączenie kończy się
+z limitem czasu funkcji (na planie Hobby 300 s), a nowe połączenia nie muszą trafiać do tej samej instancji, więc
+pokoje musiałyby leżeć w zewnętrznej bazie. To łamie zasadę 1. Notas wymaga jednego długo działającego procesu.
+Render (Docker) i Fly.io mają gotowe konfiguracje (`render.yaml`, `fly.toml`).
 
 ### Status `connecting`, nie tylko `disconnected`
 
