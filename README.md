@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/WebSocket-realtime-E4002B" alt="WebSocket realtime" />
   <img src="https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white" alt="PWA" />
   <img src="https://img.shields.io/badge/privacy-no_accounts-22C55E" alt="No accounts" />
-  <img src="https://img.shields.io/badge/tests-20-22C55E?logo=nodedotjs&logoColor=white" alt="20 tests" />
+  <img src="https://img.shields.io/badge/tests-23-22C55E?logo=nodedotjs&logoColor=white" alt="23 tests" />
 </p>
 
 ---
@@ -90,7 +90,7 @@ Show the screen, everyone scans. The code is violet-to-pink on a white card, so 
 - **Cursors and selections** of other people, labelled with their nicknames
 - **Formatting** - bold, italic, headings, bulleted and numbered lists, and a **highlighter**
 - **Undo and redo** - `Ctrl+Z` reverts only *your* changes and never somebody else's; buttons for phones that have no keyboard
-- **Download** - the notes as a standalone `.html` file, because the room will not live forever
+- **Download** - the notes as **PDF**, **Word** (`.docx`), plain text or a standalone `.html` file, because the room will not live forever. Everything is generated in the browser; PDF goes through the system print dialog ("Save as PDF")
 
 ### Chat
 - **A chat in the same room**, in the same window
@@ -137,7 +137,7 @@ Show the screen, everyone scans. The code is violet-to-pink on a white card, so 
 | Styling | Hand-written CSS - tokens, container queries, no framework |
 | Fonts | Schibsted Grotesk and Barlow Condensed (self-hosted via Fontsource) |
 | Avatars | [DiceBear](https://www.dicebear.com/) core + the Avataaars style, generated locally in the browser |
-| Tests | `node:test` (20 tests, each suite runs a real server process) |
+| Tests | `node:test` (20 server tests, each suite runs a real server process; 3 export tests) |
 | CI | GitHub Actions (type check + tests) |
 | Deploy | Docker; Render Blueprint (`render.yaml`) or Fly.io (`fly.toml`) |
 
@@ -156,6 +156,7 @@ src/
 ├── RoomMenu.tsx            # room menu (⋯), dialogs: QR code and closing the room
 ├── Privacy.tsx             # the privacy page
 ├── identity.ts             # random nickname + colour, kept per tab (sessionStorage)
+├── export.ts               # notes to .txt and .docx, no libraries (+ export.test.js)
 ├── icons.tsx               # inline SVG icons
 ├── Side.tsx                # room sidebar: time left, code, QR, Panic Mode
 ├── art.tsx                 # hand-drawn SVG illustrations and the start-screen backdrop
@@ -199,7 +200,7 @@ npm run dev          # http://localhost:8787 (Vite runs inside the server)
 npm run build        # builds the front into dist/
 npm start            # production: the server and dist/ on one port
 npm run typecheck    # tsc --noEmit
-npm test             # builds, then runs 20 server tests
+npm test             # builds, then runs 23 tests
 ```
 
 Environment variables (`PORT`, `TRUST_PROXY`, `ROOM_TTL_HOURS`) are described in [`.env.example`](.env.example).
@@ -231,7 +232,7 @@ Things that apply to both:
 
 ## Tests
 
-`npm test` builds the front and runs 20 tests with `node:test`. Each suite starts a **real server
+`npm test` builds the front and runs 23 tests with `node:test`: 3 for the `.txt` / `.docx` export and 20 for the server. Each server suite starts a **real server
 process** on a free port and talks to it over HTTP and WebSockets, so what is tested is what is deployed.
 
 | Area | What is checked |

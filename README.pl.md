@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/WebSocket-realtime-E4002B" alt="WebSocket realtime" />
   <img src="https://img.shields.io/badge/PWA-instalowalna-5A0FC8?logo=pwa&logoColor=white" alt="PWA" />
   <img src="https://img.shields.io/badge/prywatność-bez_kont-22C55E" alt="Bez kont" />
-  <img src="https://img.shields.io/badge/testy-20-22C55E?logo=nodedotjs&logoColor=white" alt="20 testów" />
+  <img src="https://img.shields.io/badge/testy-23-22C55E?logo=nodedotjs&logoColor=white" alt="23 testy" />
 </p>
 
 ---
@@ -86,7 +86,7 @@ Pokazujesz ekran, wszyscy skanują. Kod jest fioletowo-różowy na białej karci
 - **Kursory i zaznaczenia** innych osób, podpisane pseudonimami
 - **Formatowanie** - pogrubienie, kursywa, nagłówki, listy punktowane i numerowane oraz **zakreślacz**
 - **Cofnij i ponów** - `Ctrl+Z` cofa tylko *Twoje* zmiany, nigdy cudze; przyciski dla telefonów bez klawiatury
-- **Pobieranie** - notatki jako samodzielny plik `.html`, bo pokój nie będzie istniał wiecznie
+- **Pobieranie** - notatki jako **PDF**, **Word** (`.docx`), zwykły tekst albo samodzielny plik `.html`, bo pokój nie będzie istniał wiecznie. Wszystko powstaje w przeglądarce; PDF idzie przez systemowe okno drukowania („Zapisz jako PDF”)
 
 ### Czat
 - **Czat w tym samym pokoju**, w tym samym oknie
@@ -133,7 +133,7 @@ Pokazujesz ekran, wszyscy skanują. Kod jest fioletowo-różowy na białej karci
 | Style | Ręcznie pisany CSS - tokeny, container queries, bez frameworka |
 | Fonty | Schibsted Grotesk i Barlow Condensed (hostowane lokalnie przez Fontsource) |
 | Awatary | [DiceBear](https://www.dicebear.com/) (rdzeń) + styl Avataaars, generowane lokalnie w przeglądarce |
-| Testy | `node:test` (20 testów, każdy zestaw uruchamia prawdziwy proces serwera) |
+| Testy | `node:test` (20 testów serwera, każdy zestaw uruchamia prawdziwy proces; 3 testy eksportu) |
 | CI | GitHub Actions (typy + testy) |
 | Wdrożenie | Docker; Render Blueprint (`render.yaml`) albo Fly.io (`fly.toml`) |
 
@@ -152,6 +152,7 @@ src/
 ├── RoomMenu.tsx            # menu pokoju (⋯), okna: kod QR i zamknięcie pokoju
 ├── Privacy.tsx             # strona prywatności
 ├── identity.ts             # losowy pseudonim + kolor, trzymane w karcie (sessionStorage)
+├── export.ts               # notatki do .txt i .docx, bez bibliotek (+ export.test.js)
 ├── icons.tsx               # ikony SVG inline
 ├── Side.tsx                # pasek boczny pokoju: czas do wygaśnięcia, kod, QR, Panic Mode
 ├── art.tsx                 # ręcznie rysowane ilustracje SVG i tło ekranu startowego
@@ -195,7 +196,7 @@ npm run dev          # http://localhost:8787 (Vite działa w serwerze)
 npm run build        # buduje front do dist/
 npm start            # produkcja: serwer i dist/ na jednym porcie
 npm run typecheck    # tsc --noEmit
-npm test             # buduje, potem odpala 20 testów serwera
+npm test             # buduje, potem odpala 23 testy
 ```
 
 Zmienne środowiskowe (`PORT`, `TRUST_PROXY`, `ROOM_TTL_HOURS`) opisuje [`.env.example`](.env.example).
@@ -227,7 +228,7 @@ Dotyczy obu:
 
 ## Testy
 
-`npm test` buduje front i odpala 20 testów `node:test`. Każdy zestaw uruchamia **prawdziwy proces
+`npm test` buduje front i odpala 23 testy `node:test`: 3 eksportu do `.txt` / `.docx` i 20 serwera. Każdy zestaw serwera uruchamia **prawdziwy proces
 serwera** na wolnym porcie i rozmawia z nim przez HTTP i WebSockety, więc testowane jest to, co działa na produkcji.
 
 | Obszar | Co jest sprawdzane |

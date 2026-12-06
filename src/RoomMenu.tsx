@@ -1,4 +1,4 @@
-// Menu pokoju (⋯) oraz okna dialogowe: kod QR i zamknięcie pokoju.
+// Menu pokoju (⋯) oraz okna dialogowe: kod QR, pobieranie notatek i zamknięcie pokoju.
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import { IcMore } from './icons'
 
@@ -167,6 +167,41 @@ export function QrDialog({ code, display, onClose, onCopy }: { code: string; dis
       <p className="dialog-text">Zeskanuj telefonem albo przepisz kod. Pokój nie ma hasła: wejść może każdy, kto zna kod, więc pokaż go tylko tym, z którymi chcesz pisać.</p>
       <div className="qr" role="img" aria-label={`Kod QR prowadzący do ${url}`} dangerouslySetInnerHTML={{ __html: svg }} />
       <p className="qr-code">{display}</p>
+    </Dialog>
+  )
+}
+
+/* ------------------------- pobieranie notatek ------------------------- */
+
+export type Format = 'pdf' | 'docx' | 'txt' | 'html'
+
+const FORMATS: { id: Format; name: string; note: string }[] = [
+  { id: 'pdf', name: 'PDF', note: 'W oknie drukowania wybierz „Zapisz jako PDF”' },
+  { id: 'docx', name: 'Word (.docx)', note: 'Do dalszej edycji' },
+  { id: 'txt', name: 'Tekst (.txt)', note: 'Sam tekst, bez formatowania' },
+  { id: 'html', name: 'Strona (.html)', note: 'Otworzysz w przeglądarce' },
+]
+
+export function DownloadDialog(props: { onClose: () => void; onPick: (f: Format) => void }) {
+  return (
+    <Dialog
+      title="Pobierz notatki"
+      onClose={props.onClose}
+      actions={
+        <button className="btn" onClick={props.onClose}>
+          Anuluj
+        </button>
+      }
+    >
+      <p className="dialog-text">Wybierz format. Czat nie trafia do pliku.</p>
+      <div className="formats">
+        {FORMATS.map((f, i) => (
+          <button key={f.id} className="btn format" onClick={() => props.onPick(f.id)} data-autofocus={i === 0 || undefined}>
+            <strong>{f.name}</strong>
+            <small>{f.note}</small>
+          </button>
+        ))}
+      </div>
     </Dialog>
   )
 }

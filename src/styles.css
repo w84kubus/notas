@@ -419,6 +419,10 @@ a { color: var(--cyan-300); }
 .qr:empty { aspect-ratio: 1; }
 .qr-code { margin: 0.8rem 0 0; text-align: center; font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; color: var(--mint-300); font-variant-numeric: tabular-nums; }
 
+.formats { display: grid; gap: 0.5rem; }
+.btn.format { display: grid; justify-content: start; justify-items: start; gap: 0.1rem; width: 100%; padding: 0.6rem 0.9rem; text-align: left; line-height: 1.3; }
+.format small { color: var(--ink-2); font-weight: 500; font-size: 0.85rem; }
+
 /* tryb „Ukryj”: zwykła biała strona */
 .cover { position: fixed; inset: 0; background: #fff; z-index: 100; cursor: default; }
 
@@ -445,4 +449,25 @@ a { color: var(--cyan-300); }
 @media (max-height: 640px) and (min-width: 720px) {
   .expire-time { font-size: 2.2rem; }
   .code-big { font-size: 2rem; }
+}
+
+/* ---------- druk i „Zapisz jako PDF”: na papier idą same notatki ---------- */
+.print-sheet { display: none; }
+@media print {
+  @page { margin: 18mm; }
+  :root { color-scheme: light; }
+  /* tylko gdy jest kopia do druku, czyli w pokoju; inne strony drukują się normalnie */
+  html:has(.print-sheet), body:has(> .print-sheet) { height: auto; background: #fff; }
+  body:has(> .print-sheet) > :not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; color: #111; font: 11pt/1.55 var(--font-body); overflow-wrap: anywhere; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-sheet > :first-child { margin-top: 0; }
+  .print-sheet h1, .print-sheet h2, .print-sheet h3 { line-height: 1.25; break-after: avoid; }
+  .print-sheet p { margin: 0 0 0.5em; min-height: 1.55em; }
+  .print-sheet li p { margin: 0; }
+  .print-sheet a { color: #1d4ed8; }
+  .print-sheet mark { background: #fef08a; color: inherit; }
+  .print-sheet code { font-family: var(--font-mono); font-size: 0.9em; background: #f2f2f5; border-radius: 3px; padding: 0 3px; }
+  .print-sheet pre { white-space: pre-wrap; background: #f2f2f5; border-radius: 6px; padding: 0.6em 0.8em; }
+  .print-sheet pre code { background: none; padding: 0; }
+  .print-sheet blockquote { margin-left: 0; padding-left: 1em; border-left: 3px solid #8b5cf6; color: #404040; }
 }

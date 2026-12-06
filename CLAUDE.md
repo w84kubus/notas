@@ -66,7 +66,7 @@ npm run dev          # http://localhost:8787 (Vite wbudowany w serwer)
 npm run build
 npm start            # produkcja: serwer + dist/
 npm run typecheck
-npm test             # build, potem 20 testów serwera
+npm test             # build, potem 23 testy: 20 serwera + 3 eksportu
 ```
 
 Podgląd w aplikacji: konfiguracje `notas` (dev, port 8787) i `notas-prod` (port 8791)
@@ -85,6 +85,7 @@ w `.claude/launch.json` folderu nadrzędnego.
       strona Prywatność
 - [x] Faza 9 — redesign „Neon” wg makiet: ekran startowy, pokój z paskiem bocznym (Znika za, kod, QR, Panic Mode),
       dymki czatu, nowa paleta osób, audyt web-design-guidelines (DESIGN.md)
+- [x] Faza 10 (6.12.2026) — pobieranie notatek: PDF, Word, tekst, HTML (`src/export.ts`, okno `DownloadDialog`)
 
 ### Co realnie zostało
 
@@ -214,6 +215,18 @@ Vercel obsługuje już WebSockety (dokumentacja z sierpnia 2026), ale Notas się
 z limitem czasu funkcji (na planie Hobby 300 s), a nowe połączenia nie muszą trafiać do tej samej instancji, więc
 pokoje musiałyby leżeć w zewnętrznej bazie. To łamie zasadę 1. Notas wymaga jednego długo działającego procesu.
 Render (Docker) i Fly.io mają gotowe konfiguracje (`render.yaml`, `fly.toml`).
+
+### Eksport notatek
+
+- **Bez bibliotek, świadomie.** `src/export.ts` sam składa `.docx` (ZIP bez kompresji + XML) i `.txt` z `editor.getJSON()`.
+  Nie ma importów i używa tylko „zdejmowalnych” typów, bo test (`src/export.test.js`) wczytuje go wprost w Node.
+  **Nowy typ węzła w edytorze (tabele, wzory) trzeba dopisać także tam**, inaczej w pliku zostanie sam tekst.
+- **PDF to druk przeglądarki** (`window.print()` + `@media print`), nie generator: tekst zostaje zaznaczalny, polskie znaki
+  działają bez osadzania czcionek. Kopia do druku (`.print-sheet`) powstaje w `beforeprint` i **nie jest usuwana
+  w `afterprint`**, bo telefony zgłaszają go przed narysowaniem strony (wyszłaby pusta).
+- Word: kolejność elementów w `rPr`/`pPr` jest narzucona przez schemat. Każda lista numerowana ma własną definicję
+  numeracji, bo przy wspólnej Podgląd w Macu numerował listę od 3 jako 2. Zakreślacz ma i `highlight`, i cieniowanie
+  (Podgląd nie pokazuje samego `highlight`). Szybki podgląd bez Worda: `qlmanage -t -s 1200 -o . plik.docx`.
 
 ### Status `connecting`, nie tylko `disconnected`
 

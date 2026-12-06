@@ -24,6 +24,8 @@ załączniki, głos i wideo, edycja w trybie offline z późniejszą synchroniza
 4. **Okno mini** wyciąga pokój do małego, pływającego okna.
 5. **Ukryj (`Esc`)** zasłania ekran białą stroną; `Esc` lub kliknięcie przywraca.
 6. **Menu pokoju (⋯)**: kod QR, skopiuj link, pobierz notatki, zamknij pokój dla wszystkich.
+   **Pobierz notatki** otwiera wybór formatu: PDF (okno drukowania), `.docx`, `.txt`, `.html`. Pliki powstają
+   w przeglądarce, bez udziału serwera; czat do nich nie trafia.
 7. **Zamknij pokój** wymaga potwierdzenia; po nim treść znika z serwera, a wszyscy w pokoju widzą baner
    „Pokój został zamknięty" z przyciskami **Pobierz** i **Na start**.
 8. Po 12 godzinach bez ruchu (albo po restarcie serwera) pokój znika — klient pokazuje baner
@@ -113,5 +115,6 @@ Wszystkie odpowiedzi API mają `Cache-Control: no-store`. Kod w ścieżce jest n
 - [x] Wdrożenie na Render
 - [x] Cofnij / ponów, menu pokoju, kod QR, „Zamknij pokój dla wszystkich", strona Prywatność
 - [ ] Podtrzymywanie serwera: zewnętrzny monitor `/healthz` (patrz `CLAUDE.md`)
+- [x] Pobieranie notatek: PDF, Word, tekst, HTML
 - [ ] Domena notas.pl
 - [ ] Testy interfejsu

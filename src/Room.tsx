@@ -16,7 +16,8 @@ import {
 import { SideCards } from './Side'
 import { Avatar } from './Avatar'
 import { AvatarDialog } from './AvatarDialog'
-import { CloseRoomDialog, MenuItem, QrDialog, RoomMenu } from './RoomMenu'
+import { CloseRoomDialog, DownloadDialog, Format, MenuItem, QrDialog, RoomMenu } from './RoomMenu'
+import { toDocx, toTxt } from './export'
 
 type Conn = { ydoc: Y.Doc; provider: WebsocketProvider }
 type ChatMsg = { id: string; by: number; name: string; color: string; face?: string; text: string; t: number }
@@ -195,7 +196,9 @@ function Workspace(props: {
   const [status, setStatus] = useState<Status>(provider.wsconnected ? 'connected' : 'connecting')
   const [ended, setEnded] = useState<null | 'expired' | 'closed'>(null)
   const expired = ended !== null
-  const [dialog, setDialog] = useState<null | 'qr' | 'close' | 'avatar'>(null)
+  const [dialog, setDialog] = useState<null | 'qr' | 'close' | 'avatar' | 'download'>(null)
+  // okno pobierania otwarte z okna zamykania pokoju wraca do niego
+  const downloadBack = useRef<null | 'close'>(null)
   const [closing, setClosing] = useState(false)
   const [lost, setLost] = useState(false)
   const [peers, setPeers] = useState<Peer[]>([])
@@ -426,24 +429,68 @@ function Workspace(props: {
     }
   }
 
-  function download() {
+  // PDF to systemowe drukowanie. Kopię notatek do druku budujemy dopiero w `beforeprint`
+  // (działa też Ctrl+P) i zostawiamy w stronie: telefony zgłaszają `afterprint`, zanim skończą rysować.
+  useEffect(() => {
     if (!editor) return
-    const html = `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Notatki ${code}</title><body style="font:16px/1.6 system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem">${editor.getHTML()}</body></html>`
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+    const sheet = document.createElement('div')
+    sheet.className = 'print-sheet'
+    const fileName = `notatki-${code}` // przeglądarka bierze z tytułu nazwę pliku PDF
+    let title = document.title
+    const before = () => {
+      sheet.innerHTML = editor.getHTML()
+      document.body.appendChild(sheet)
+      if (document.title !== fileName) title = document.title
+      document.title = fileName
+    }
+    const after = () => {
+      document.title = title
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+      sheet.remove()
+      after()
+    }
+  }, [editor, code])
+
+  function askDownload(back: null | 'close' = null) {
+    downloadBack.current = back
+    setDialog('download')
+  }
+
+  function download(format: Format) {
+    setDialog(downloadBack.current)
+    if (!editor) return
+    if (format === 'pdf') {
+      say(inPip ? 'Okno drukowania otworzy się w dużej karcie.' : 'W oknie drukowania wybierz „Zapisz jako PDF”.')
+      window.setTimeout(() => window.print(), 100)
+      return
+    }
+    const file = {
+      docx: () => new Blob([toDocx(editor.getJSON())], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
+      // BOM, żeby starsze programy w Windows nie zgubiły polskich znaków
+      txt: () => new Blob(['\uFEFF', toTxt(editor.getJSON())], { type: 'text/plain;charset=utf-8' }),
+      html: () => new Blob([`<!doctype html><html lang="pl"><meta charset="utf-8"><title>Notatki ${code}</title><body style="font:16px/1.6 system-ui;max-width:42rem;margin:2rem auto;padding:0 1rem">${editor.getHTML()}</body></html>`], { type: 'text/html' }),
+    }[format]()
+    const url = URL.createObjectURL(file)
     const a = document.createElement('a')
     a.href = url
-    a.download = `notatki-${code}.html`
+    a.download = `notatki-${code}.${format}`
     document.body.appendChild(a)
     a.click()
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
+    say(`Zapisuję notatki-${code}.${format}.`)
   }
 
   const menuItems: MenuItem[] = [
     { label: 'Kod QR do pokoju', icon: <IcQr />, run: () => setDialog('qr') },
     { label: 'Skopiuj link', icon: <IcLink />, run: copyLink },
     { label: 'Zmień awatar', icon: <IcFace />, run: () => setDialog('avatar') },
-    { label: 'Pobierz notatki', icon: <IcDownload />, run: download },
+    { label: 'Pobierz notatki', icon: <IcDownload />, run: () => askDownload() },
     { label: 'Zamknij pokój dla wszystkich', icon: <IcClose />, run: () => setDialog('close'), danger: true, separatorBefore: true },
   ]
 
@@ -495,7 +542,7 @@ function Workspace(props: {
           {expired ? (
             <div className="offline expired" role="alert">
               <span>{ended === 'closed' ? 'Pokój został zamknięty.' : 'Pokój wygasł.'} Pobierz notatki, zanim stąd wyjdziesz.</span>
-              <button onClick={download}>Pobierz</button>
+              <button onClick={() => askDownload()}>Pobierz</button>
               <button onClick={() => navigate('/')}>Na start</button>
             </div>
           ) : (
@@ -607,8 +654,9 @@ function Workspace(props: {
         />
       )}
       {dialog === 'qr' && <QrDialog code={code} display={fmtCode(code)} onClose={() => setDialog(null)} onCopy={copyLink} />}
+      {dialog === 'download' && <DownloadDialog onClose={() => setDialog(downloadBack.current)} onPick={download} />}
       {dialog === 'close' && (
-        <CloseRoomDialog busy={closing} onClose={() => setDialog(null)} onConfirm={closeRoomForAll} onDownload={download} />
+        <CloseRoomDialog busy={closing} onClose={() => setDialog(null)} onConfirm={closeRoomForAll} onDownload={() => askDownload('close')} />
       )}
 
       {toast && (
